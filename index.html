@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nolan's Learning HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brown:     #8B4513;
+    --brown-lt:  #D2691E;
+    --brown-dk:  #5C2D0A;
+    --cream:     #f5deb3;
+    --tan:       #c8a070;
+    --tan-dim:   #a08060;
+    --bg:        #120d06;
+    --bg2:       #1e1508;
+    --bg3:       #2a1c0c;
+    --bg4:       #361f0a;
+    --green-ok:  #1b4020;
+    --green-txt: #a5d6a7;
+    --red-err:   #3b1010;
+    --red-txt:   #ef9a9a;
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Nunito', sans-serif;
+  }
+
+  /* ── HEADER ───────────────────────────────────────────── */
+  header {
+    background: var(--bg2);
+    border-bottom: 2px solid var(--brown);
+    padding: 1.25rem 1.25rem 1rem;
+  }
+  .h-row { display: flex; align-items: center; gap: 14px; margin-bottom: 1rem; }
+  .avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--brown); border: 2px solid var(--brown-lt);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Rye', serif; font-size: 22px; color: var(--cream); flex-shrink: 0;
+  }
+  .h-title { font-family: 'Rye', serif; font-size: 22px; color: var(--cream); }
+  .h-sub { font-size: 13px; color: var(--tan-dim); margin-top: 3px; }
+
+  /* ── KNIFE PROGRESS BAR ──────────────────────────────── */
+  .knife-wrap { display: flex; align-items: center; gap: 16px; }
+  .knife-svg { flex-shrink: 0; cursor: default; }
+  .bar-side { flex: 1; }
+  .bar-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .bar-label { font-size: 11px; color: var(--tan-dim); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }
+  .bar-pct { font-size: 20px; font-weight: 800; color: var(--cream); }
+  .track { height: 10px; background: var(--bg3); border-radius: 5px; overflow: hidden; border: 1px solid var(--bg4); }
+  .fill { height: 100%; background: var(--brown-lt); border-radius: 5px; width: 0; transition: width 0.9s cubic-bezier(.4,0,.2,1); }
+  .bar-sub { font-size: 12px; color: var(--tan-dim); margin-top: 4px; min-height: 18px; }
+
+  /* ── NAV TABS ─────────────────────────────────────────── */
+  nav {
+    display: flex; background: #0d0900; border-bottom: 1px solid var(--bg3);
+    padding: 5px 8px; gap: 3px; overflow-x: auto;
+  }
+  .tab {
+    padding: 8px 18px; border-radius: 7px; border: none; cursor: pointer;
+    font-size: 15px; font-weight: 700; font-family: 'Nunito', sans-serif;
+    background: transparent; color: var(--tan-dim);
+    transition: background 0.15s, color 0.15s; white-space: nowrap;
+  }
+  .tab.on  { background: var(--brown); color: var(--cream); }
+  .tab:hover:not(.on) { background: var(--bg3); color: var(--cream); }
+
+  /* ── BODY ─────────────────────────────────────────────── */
+  main { padding: 1.25rem; max-width: 540px; margin: 0 auto; }
+
+  .panel { display: none; }
+  .panel.on { display: block; }
+
+  .section-lbl {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--tan-dim); margin-bottom: 0.75rem; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-lbl::after { content: ''; flex: 1; height: 1px; background: var(--bg3); }
+
+  /* ── CARDS ────────────────────────────────────────────── */
+  .card {
+    background: var(--bg2); border: 1.5px solid var(--bg4); border-radius: 14px;
+    padding: 1.1rem 1.1rem; margin-bottom: 0.85rem;
+  }
+  .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.9rem; }
+  .card-icon {
+    width: 42px; height: 42px; border-radius: 9px; background: var(--bg3);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 22px;
+  }
+  .card-title { font-size: 18px; font-weight: 800; color: var(--cream); }
+  .card-desc  { font-size: 13px; color: var(--tan-dim); margin-top: 2px; }
+  .pts-badge {
+    margin-left: auto; font-size: 12px; padding: 3px 10px; border-radius: 20px;
+    background: var(--bg3); color: var(--brown-lt); font-weight: 700; flex-shrink: 0;
+  }
+
+  /* ── QUIZ ─────────────────────────────────────────────── */
+  .quiz-q {
+    font-size: 20px; font-weight: 700; color: var(--cream);
+    margin-bottom: 1rem; line-height: 1.35;
+  }
+  .quiz-q span { color: var(--brown-lt); font-size: 26px; }
+  .quiz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice {
+    padding: 14px 10px; border-radius: 11px;
+    border: 1.5px solid var(--bg4); background: var(--bg3);
+    color: var(--cream); font-size: 20px; font-weight: 700; font-family: 'Nunito', sans-serif;
+    cursor: pointer; text-align: center; transition: border-color 0.15s, background 0.15s;
+  }
+  .choice:hover { border-color: var(--brown); background: var(--bg4); }
+  .choice.correct { border-color: #2e7d32; background: var(--green-ok); color: var(--green-txt); }
+  .choice.wrong   { border-color: #b71c1c; background: var(--red-err); color: var(--red-txt); }
+  .quiz-fb {
+    margin-top: 1rem; font-size: 17px; font-weight: 700; text-align: center;
+    padding: 0.8rem; border-radius: 10px; min-height: 50px; display: flex;
+    align-items: center; justify-content: center;
+  }
+  .quiz-fb.good { background: var(--green-ok); color: var(--green-txt); }
+  .quiz-fb.bad  { background: var(--red-err);  color: var(--red-txt); }
+  .next-btn {
+    display: block; width: 100%; margin-top: 10px; padding: 13px;
+    border-radius: 10px; border: none; background: var(--brown);
+    color: var(--cream); font-size: 17px; font-weight: 800;
+    font-family: 'Nunito', sans-serif; cursor: pointer; transition: background 0.15s;
+  }
+  .next-btn:hover { background: var(--brown-lt); }
+
+  /* ── WORDS / PHONICS ─────────────────────────────────── */
+  .word-big {
+    font-size: 56px; font-weight: 800; text-align: center;
+    color: var(--cream); padding: 1rem 0 0.75rem; letter-spacing: 6px;
+  }
+  .phonics-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .ph-seg {
+    width: 56px; height: 56px; border-radius: 11px;
+    border: 1.5px solid var(--bg4); background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; font-weight: 800; color: var(--tan-dim);
+    cursor: pointer; transition: all 0.15s; user-select: none;
+  }
+  .ph-seg:hover, .ph-seg.hi { border-color: var(--brown-lt); color: var(--cream); background: var(--bg4); }
+  .word-nav { display: flex; justify-content: center; gap: 12px; }
+  .wn-btn {
+    padding: 10px 24px; border-radius: 9px;
+    border: 1.5px solid var(--bg4); background: var(--bg3);
+    color: var(--cream); font-size: 15px; font-weight: 700; font-family: 'Nunito', sans-serif;
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .wn-btn:hover { border-color: var(--brown); }
+  .wn-go { border-color: var(--brown) !important; background: var(--brown) !important; }
+  .wn-go:hover { background: var(--brown-lt) !important; }
+
+  /* ── STARS ───────────────────────────────────────────── */
+  .stars-wrap { margin-top: 0.85rem; }
+  .stars-row  { display: flex; gap: 8px; justify-content: center; padding: 0.5rem 0; }
+  .star { width: 38px; height: 38px; }
+
+  /* ── MATH ────────────────────────────────────────────── */
+  .math-q {
+    font-size: 52px; font-weight: 800; text-align: center;
+    color: var(--cream); padding: 1rem 0; letter-spacing: 2px;
+  }
+  .math-input {
+    display: block; width: 110px; margin: 0 auto 1rem;
+    font-size: 34px; font-weight: 800; text-align: center;
+    border-radius: 11px; background: var(--bg3);
+    border: 2px solid var(--bg4); color: var(--cream);
+    padding: 8px; font-family: 'Nunito', sans-serif;
+    outline: none; transition: border-color 0.15s;
+  }
+  .math-input:focus { border-color: var(--brown-lt); }
+  .math-submit {
+    display: block; width: 100%; padding: 14px;
+    border-radius: 11px; border: none; background: var(--brown);
+    color: var(--cream); font-size: 18px; font-weight: 800;
+    font-family: 'Nunito', sans-serif; cursor: pointer; transition: background 0.15s;
+  }
+  .math-submit:hover { background: var(--brown-lt); }
+  .math-fb {
+    text-align: center; font-size: 17px; font-weight: 700;
+    margin-top: 12px; min-height: 28px; padding: 0.5rem; border-radius: 8px;
+  }
+  .math-fb.good { background: var(--green-ok); color: var(--green-txt); }
+  .math-fb.bad  { background: var(--red-err);  color: var(--red-txt); }
+
+  /* ── COMPLETION BANNER ───────────────────────────────── */
+  .complete-banner {
+    display: none; background: var(--bg3);
+    border: 2px solid var(--brown-lt); border-radius: 14px;
+    padding: 1.5rem; text-align: center; margin-top: 1rem;
+  }
+  .complete-banner.show { display: block; }
+  .complete-title { font-family: 'Rye', serif; font-size: 22px; color: var(--cream); margin-bottom: 6px; }
+  .complete-sub   { font-size: 14px; color: var(--tan-dim); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-row">
+    <div class="avatar">N</div>
+    <div>
+      <div class="h-title">Nolan's Learning HQ</div>
+      <div class="h-sub" id="levelLabel">Level 1 — let's go!</div>
+    </div>
+  </div>
+  <div class="knife-wrap">
+    <!-- Pocket knife SVG — handle at bottom, blade opens upward on progress -->
+    <svg class="knife-svg" width="38" height="96" viewBox="0 0 38 96" id="knifeSvg" aria-label="Pocket knife progress indicator">
+      <!-- bolster -->
+      <rect x="14" y="60" width="10" height="7" rx="1.5" fill="#8a8a8a"/>
+      <!-- handle -->
+      <rect x="13" y="67" width="12" height="26" rx="3" fill="#5C3010"/>
+      <!-- handle detail lines -->
+      <line x1="15" y1="72" x2="23" y2="72" stroke="#3a1c06" stroke-width="1"/>
+      <line x1="15" y1="77" x2="23" y2="77" stroke="#3a1c06" stroke-width="1"/>
+      <line x1="15" y1="82" x2="23" y2="82" stroke="#3a1c06" stroke-width="1"/>
+      <!-- nail nick circle -->
+      <circle cx="19" cy="62" r="1.5" fill="#555"/>
+      <!-- blade (drawn by JS) -->
+      <path id="blade" d="" fill="#d4d4d4" stroke="#888" stroke-width="0.7"/>
+      <!-- blade spine highlight -->
+      <path id="bladeSpine" d="" stroke="#f0f0f0" stroke-width="0.5" fill="none"/>
+    </svg>
+
+    <div class="bar-side">
+      <div class="bar-top">
+        <span class="bar-label">Today's progress</span>
+        <span class="bar-pct" id="pctLabel">0%</span>
+      </div>
+      <div class="track"><div class="fill" id="progressFill"></div></div>
+      <div class="bar-sub" id="barSub">Complete activities to open the blade!</div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button class="tab on" onclick="switchTab('reading',this)">&#128214; Reading</button>
+  <button class="tab" onclick="switchTab('words',this)">&#128172; Words</button>
+  <button class="tab" onclick="switchTab('math',this)">&#128290; Math</button>
+</nav>
+
+<main>
+
+  <!-- ── READING / PHONICS QUIZ ── -->
+  <div id="tab-reading" class="panel on">
+    <div class="section-lbl">Letter sounds quiz</div>
+    <div class="card" id="quizCard">
+      <div class="card-header">
+        <div class="card-icon">&#128292;</div>
+        <div>
+          <div class="card-title">What sound is this?</div>
+          <div class="card-desc">Tap the right picture word</div>
+        </div>
+        <div class="pts-badge">+10 pts</div>
+      </div>
+      <div class="quiz-q" id="quizQ"></div>
+      <div class="quiz-choices" id="quizChoices"></div>
+      <div class="quiz-fb" id="quizFb"></div>
+      <button class="next-btn" id="nextBtn" style="display:none" onclick="nextQuiz()">Next one &#8594;</button>
+    </div>
+
+    <div class="section-lbl">Rhyme time</div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">&#127925;</div>
+        <div>
+          <div class="card-title">Does it rhyme?</div>
+          <div class="card-desc">Tap Yes or No</div>
+        </div>
+        <div class="pts-badge">+5 pts</div>
+      </div>
+      <div class="quiz-q" id="rhymeQ" style="text-align:center; font-size:26px;"></div>
+      <div class="quiz-choices" id="rhymeChoices" style="grid-template-columns:1fr 1fr; max-width:260px; margin:0 auto;"></div>
+      <div class="quiz-fb" id="rhymeFb"></div>
+    </div>
+  </div>
+
+  <!-- ── WORDS / PHONICS SEGMENTING ── -->
+  <div id="tab-words" class="panel">
+    <div class="section-lbl">Tap each sound, then say the word</div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">&#128214;</div>
+        <div>
+          <div class="card-title">Short words</div>
+          <div class="card-desc">Tap each letter to hear the sound</div>
+        </div>
+        <div class="pts-badge">+5 pts</div>
+      </div>
+      <div class="word-big" id="wordDisplay">cat</div>
+      <div class="phonics-row" id="phonicsRow"></div>
+      <div class="word-nav">
+        <button class="wn-btn" onclick="prevWord()">&#8592; back</button>
+        <button class="wn-btn wn-go" onclick="nextWord()">next &#8594;</button>
+      </div>
+    </div>
+
+    <div class="stars-wrap">
+      <div class="section-lbl">Words read today</div>
+      <div class="stars-row" id="starsRow"></div>
+    </div>
+  </div>
+
+  <!-- ── MATH ── -->
+  <div id="tab-math" class="panel">
+    <div class="section-lbl">Simple math</div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">&#9997;</div>
+        <div>
+          <div class="card-title">What's the answer?</div>
+          <div class="card-desc">Type your answer and tap Check it!</div>
+        </div>
+        <div class="pts-badge" id="mathBadge">+10 pts</div>
+      </div>
+      <div class="math-q" id="mathQ">3 + 2 = ?</div>
+      <input class="math-input" type="number" id="mathInput" min="0" max="20" placeholder="?"/>
+      <button class="math-submit" onclick="checkMath()">Check it! &#10003;</button>
+      <div class="math-fb" id="mathFb"></div>
+    </div>
+
+    <div class="complete-banner" id="completeBanner">
+      <div class="complete-title">Blade fully open!</div>
+      <div class="complete-sub">Amazing work today, Nolan. You crushed it!</div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────
+var pts = 0;
+var MAX_PTS = 120;
+
+// ── PROGRESS ──────────────────────────────────────────────
+function addPts(n) {
+  pts = Math.min(pts + n, MAX_PTS);
+  updateProgress();
+}
+
+function updateProgress() {
+  var pct = Math.round((pts / MAX_PTS) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('pctLabel').textContent = pct + '%';
+
+  var msgs = [
+    [0,  'Complete activities to open the blade!'],
+    [20, 'Nice start — blade is cracking open!'],
+    [40, 'Halfway there, Nolan!'],
+    [65, 'Blade almost fully open — keep going!'],
+    [90, 'SO close — one more and you\'ve got it!'],
+    [100,'Blade fully open — you did it today!'],
+  ];
+  var msg = msgs[0][1];
+  for (var i = msgs.length - 1; i >= 0; i--) {
+    if (pct >= msgs[i][0]) { msg = msgs[i][1]; break; }
+  }
+  document.getElementById('barSub').textContent = msg;
+
+  var lvl = pct >= 80 ? 3 : pct >= 40 ? 2 : 1;
+  var lvlMsg = pct >= 100 ? 'Level 3 — COMPLETE! Great job!' : 'Level ' + lvl + ' — keep going!';
+  document.getElementById('levelLabel').textContent = lvlMsg;
+
+  drawKnife(pct);
+
+  if (pct >= 100) {
+    document.getElementById('completeBanner').classList.add('show');
+  }
+}
+
+// ── KNIFE BLADE DRAWING ────────────────────────────────────
+// Pivot at (19, 60). Blade opens from straight-down (closed) rotating counter-clockwise toward ~80deg open
+function drawKnife(pct) {
+  var blade = document.getElementById('blade');
+  var spine = document.getElementById('bladeSpine');
+  var pivotX = 19, pivotY = 60;
+  var maxLen = 52;
+  var len = (pct / 100) * maxLen;
+
+  if (pct < 2) {
+    blade.setAttribute('d', '');
+    spine.setAttribute('d', '');
+    return;
+  }
+
+  // angle: 0 = closed (pointing down alongside handle), opens toward ~80 degrees away from handle
+  var maxAngle = 82 * Math.PI / 180;
+  var angle = (pct / 100) * maxAngle;
+
+  // blade tip direction (starts pointing up = -Y, rotates toward left = -X)
+  var dirX = -Math.sin(angle);
+  var dirY = -Math.cos(angle);
+
+  // perpendicular for blade width
+  var perpX =  dirY;
+  var perpY = -dirX;
+  var w = 2.5;
+
+  var tipX = pivotX + dirX * len;
+  var tipY = pivotY + dirY * len;
+
+  // blade back edge (slightly wider at pivot, tapers to tip)
+  var backX = pivotX + perpX * w;
+  var backY = pivotY + perpY * w;
+
+  // blade belly (the curved cutting edge) — offset inward
+  var bellyX = pivotX - perpX * 0.5;
+  var bellyY = pivotY - perpY * 0.5;
+
+  var d = 'M' + backX.toFixed(2) + ',' + backY.toFixed(2) +
+          ' Q' + (tipX + perpX * 0.5).toFixed(2) + ',' + (tipY + perpY * 0.5).toFixed(2) +
+          ' ' + tipX.toFixed(2) + ',' + tipY.toFixed(2) +
+          ' Q' + (bellyX + dirX * (len * 0.5)).toFixed(2) + ',' + (bellyY + dirY * (len * 0.5)).toFixed(2) +
+          ' ' + bellyX.toFixed(2) + ',' + bellyY.toFixed(2) + ' Z';
+
+  blade.setAttribute('d', d);
+
+  // spine highlight along the back edge
+  var sd = 'M' + backX.toFixed(2) + ',' + backY.toFixed(2) +
+           ' L' + tipX.toFixed(2) + ',' + tipY.toFixed(2);
+  spine.setAttribute('d', sd);
+}
+
+// ── QUIZ DATA ──────────────────────────────────────────────
+var quizData = [
+  { letter: 'B', choices: ['Ball', 'Cat',  'Dog',  'Hat'],  answer: 'Ball' },
+  { letter: 'S', choices: ['Hat',  'Bike', 'Sun',  'Frog'], answer: 'Sun'  },
+  { letter: 'D', choices: ['Cat',  'Dog',  'Bike', 'Sun'],  answer: 'Dog'  },
+  { letter: 'C', choices: ['Dog',  'Hat',  'Cat',  'Ball'], answer: 'Cat'  },
+  { letter: 'H', choices: ['Ball', 'Hat',  'Sun',  'Dog'],  answer: 'Hat'  },
+  { letter: 'F', choices: ['Cat',  'Sun',  'Dog',  'Frog'], answer: 'Frog' },
+  { letter: 'R', choices: ['Dog',  'Run',  'Hat',  'Sun'],  answer: 'Run'  },
+  { letter: 'P', choices: ['Pig',  'Dog',  'Cat',  'Hat'],  answer: 'Pig'  },
+];
+var qi = 0;
+
+function buildQuiz() {
+  var d = quizData[qi % quizData.length];
+  document.getElementById('quizQ').innerHTML =
+    'Which word starts with the letter <span>' + d.letter + '</span>?';
+  var ch = document.getElementById('quizChoices');
+  ch.innerHTML = '';
+  document.getElementById('quizFb').textContent = '';
+  document.getElementById('quizFb').className = 'quiz-fb';
+  document.getElementById('nextBtn').style.display = 'none';
+
+  d.choices.forEach(function(c) {
+    var b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = c;
+    b.onclick = function() { checkQuiz(c, d.answer, b); };
+    ch.appendChild(b);
+  });
+}
+
+function checkQuiz(choice, answer, btn) {
+  document.querySelectorAll('.choice').forEach(function(b) { b.onclick = null; });
+  var fb = document.getElementById('quizFb');
+  if (choice === answer) {
+    btn.classList.add('correct');
+    fb.textContent = 'Yes! ' + answer + ' starts with that sound!';
+    fb.className = 'quiz-fb good';
+    addPts(10);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.choice').forEach(function(b) {
+      if (b.textContent === answer) b.classList.add('correct');
+    });
+    fb.textContent = 'Almost! ' + answer + ' was the right one.';
+    fb.className = 'quiz-fb bad';
+  }
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+function nextQuiz() { qi++; buildQuiz(); }
+
+// ── RHYME DATA ─────────────────────────────────────────────
+var rhymes = [
+  { pair: 'cat — hat',   answer: true  },
+  { pair: 'dog — sun',   answer: false },
+  { pair: 'mat — sat',   answer: true  },
+  { pair: 'big — pig',   answer: true  },
+  { pair: 'run — hop',   answer: false },
+  { pair: 'top — mop',   answer: true  },
+  { pair: 'fun — sun',   answer: true  },
+  { pair: 'bat — bus',   answer: false },
+];
+var ri = 0;
+
+function buildRhyme() {
+  var d = rhymes[ri % rhymes.length];
+  document.getElementById('rhymeQ').textContent = d.pair;
+  var ch = document.getElementById('rhymeChoices');
+  ch.innerHTML = '';
+  document.getElementById('rhymeFb').textContent = '';
+  document.getElementById('rhymeFb').className = 'quiz-fb';
+
+  ['Yes', 'No'].forEach(function(label) {
+    var b = document.createElement('button');
+    b.className = 'choice';
+    b.style.fontSize = '22px';
+    b.textContent = label;
+    var isYes = (label === 'Yes');
+    b.onclick = function() { checkRhyme(isYes, d.answer, b); };
+    ch.appendChild(b);
+  });
+}
+
+function checkRhyme(choice, answer, btn) {
+  document.querySelectorAll('#rhymeChoices .choice').forEach(function(b) { b.onclick = null; });
+  var fb = document.getElementById('rhymeFb');
+  if (choice === answer) {
+    btn.classList.add('correct');
+    fb.textContent = answer ? 'Yes, they rhyme!' : 'Right, they do not rhyme!';
+    fb.className = 'quiz-fb good';
+    addPts(5);
+    ri++;
+    setTimeout(buildRhyme, 1400);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('#rhymeChoices .choice').forEach(function(b) {
+      if ((b.textContent === 'Yes') === answer) b.classList.add('correct');
+    });
+    fb.textContent = answer ? 'They do rhyme! Try the next one.' : 'They do not rhyme. Keep going!';
+    fb.className = 'quiz-fb bad';
+    ri++;
+    setTimeout(buildRhyme, 1600);
+  }
+}
+
+// ── WORD / PHONICS DATA ────────────────────────────────────
+var words = [
+  ['c','a','t'], ['s','a','t'], ['m','a','t'], ['h','a','t'],
+  ['b','i','g'], ['p','i','g'], ['d','i','g'], ['j','i','g'],
+  ['r','u','n'], ['s','u','n'], ['f','u','n'], ['b','u','n'],
+  ['h','o','p'], ['t','o','p'], ['m','o','p'], ['p','o','p'],
+  ['b','e','d'], ['r','e','d'], ['l','e','g'], ['h','e','n'],
+];
+var wi = 0;
+var starsEarned = 0;
+
+function buildWord() {
+  var segs = words[wi];
+  document.getElementById('wordDisplay').textContent = segs.join('');
+  var row = document.getElementById('phonicsRow');
+  row.innerHTML = '';
+  segs.forEach(function(s) {
+    var d = document.createElement('div');
+    d.className = 'ph-seg';
+    d.textContent = s;
+    d.onclick = function() {
+      document.querySelectorAll('.ph-seg').forEach(function(x) { x.classList.remove('hi'); });
+      d.classList.add('hi');
+    };
+    row.appendChild(d);
+  });
+  buildStars();
+}
+
+function buildStars() {
+  var row = document.getElementById('starsRow');
+  row.innerHTML = '';
+  var max = Math.min(starsEarned, 10);
+  for (var i = 0; i < Math.max(max, 6); i++) {
+    var on = i < starsEarned;
+    var fill = on ? '#D2691E' : '#2a1c0c';
+    var stroke = on ? '#f5deb3' : '#3a2510';
+    var svg = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<polygon points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9" ' +
+      'fill="' + fill + '" stroke="' + stroke + '" stroke-width="1"/></svg>';
+    row.innerHTML += svg;
+  }
+}
+
+function nextWord() {
+  starsEarned++;
+  addPts(5);
+  wi = (wi + 1) % words.length;
+  buildWord();
+}
+function prevWord() {
+  wi = (wi - 1 + words.length) % words.length;
+  buildWord();
+}
+
+// ── MATH DATA ─────────────────────────────────────────────
+var mathProblems = [
+  [2,1,'+'],[3,2,'+'],[4,1,'+'],[1,1,'+'],[5,2,'+'],
+  [3,1,'+'],[2,2,'+'],[4,2,'+'],[3,3,'+'],[5,1,'+'],
+  [4,3,'+'],[2,3,'+'],[5,3,'+'],[6,2,'+'],[4,4,'+'],
+  [7,1,'+'],[6,3,'+'],[5,4,'+'],[8,1,'+'],[3,4,'+'],
+];
+var mi = 0;
+
+function buildMath() {
+  var p = mathProblems[mi % mathProblems.length];
+  document.getElementById('mathQ').textContent = p[0] + ' ' + p[2] + ' ' + p[1] + ' = ?';
+  document.getElementById('mathInput').value = '';
+  document.getElementById('mathFb').textContent = '';
+  document.getElementById('mathFb').className = 'math-fb';
+}
+
+function checkMath() {
+  var p = mathProblems[mi % mathProblems.length];
+  var correct = p[2] === '+' ? p[0] + p[1] : p[0] - p[1];
+  var val = parseInt(document.getElementById('mathInput').value, 10);
+  var fb = document.getElementById('mathFb');
+  if (val === correct) {
+    fb.textContent = 'That is right! ' + p[0] + ' ' + p[2] + ' ' + p[1] + ' = ' + correct + '. Awesome!';
+    fb.className = 'math-fb good';
+    addPts(10);
+    mi++;
+    setTimeout(buildMath, 1400);
+  } else {
+    fb.textContent = 'Not quite — try again, you can do it!';
+    fb.className = 'math-fb bad';
+  }
+}
+
+document.getElementById('mathInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkMath();
+});
+
+// ── TAB SWITCHING ──────────────────────────────────────────
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('on'); });
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('on'); });
+  document.getElementById('tab-' + id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ── INIT ───────────────────────────────────────────────────
+buildQuiz();
+buildRhyme();
+buildWord();
+updateProgress();
+</script>
+</body>
+</html>
