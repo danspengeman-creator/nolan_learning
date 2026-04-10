@@ -150,7 +150,7 @@
     cursor: pointer; transition: all 0.15s; user-select: none;
   }
   .ph-seg:hover, .ph-seg.hi { border-color: var(--brown-lt); color: var(--cream); background: var(--bg4); }
-  .word-nav { display: flex; justify-content: center; gap: 12px; }
+  .word-nav { display: flex; justify-content: center; gap: 12px; margin-bottom: 1rem; }
   .wn-btn {
     padding: 10px 24px; border-radius: 9px;
     border: 1.5px solid var(--bg4); background: var(--bg3);
@@ -160,6 +160,17 @@
   .wn-btn:hover { border-color: var(--brown); }
   .wn-go { border-color: var(--brown) !important; background: var(--brown) !important; }
   .wn-go:hover { background: var(--brown-lt) !important; }
+
+  /* ── TTS BUTTON ───────────────────────────────────────── */
+  .tts-btn {
+    display: block; margin: 0 auto 1rem; padding: 10px 24px;
+    border-radius: 9px; border: 1.5px solid var(--bg4);
+    background: var(--bg3); color: var(--cream);
+    font-size: 15px; font-weight: 700; font-family: 'Nunito', sans-serif;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .tts-btn:hover { border-color: var(--brown); background: var(--bg4); }
+  .tts-btn.speaking { border-color: var(--brown-lt); background: var(--brown); }
 
   /* ── STARS ───────────────────────────────────────────── */
   .stars-wrap { margin-top: 0.85rem; }
@@ -171,15 +182,29 @@
     font-size: 52px; font-weight: 800; text-align: center;
     color: var(--cream); padding: 1rem 0; letter-spacing: 2px;
   }
-  .math-input {
-    display: block; width: 110px; margin: 0 auto 1rem;
+  .math-display {
     font-size: 34px; font-weight: 800; text-align: center;
-    border-radius: 11px; background: var(--bg3);
-    border: 2px solid var(--bg4); color: var(--cream);
-    padding: 8px; font-family: 'Nunito', sans-serif;
-    outline: none; transition: border-color 0.15s;
+    color: var(--cream); padding: 0.75rem; background: var(--bg3);
+    border-radius: 11px; margin-bottom: 1rem; min-height: 70px;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--bg4);
   }
-  .math-input:focus { border-color: var(--brown-lt); }
+  .numpad {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 10px; max-width: 280px; margin: 0 auto 1rem;
+  }
+  .num-btn {
+    padding: 18px; border-radius: 11px;
+    border: 1.5px solid var(--bg4); background: var(--bg3);
+    color: var(--cream); font-size: 28px; font-weight: 800;
+    font-family: 'Nunito', sans-serif; cursor: pointer;
+    transition: all 0.15s; text-align: center;
+  }
+  .num-btn:hover { border-color: var(--brown); background: var(--bg4); }
+  .num-btn:active { transform: scale(0.95); }
+  .num-btn.zero { grid-column: 1 / 3; }
+  .num-btn.clear { background: var(--red-err); border-color: #5a1a1a; color: var(--red-txt); }
+  .num-btn.clear:hover { background: #4a1010; }
   .math-submit {
     display: block; width: 100%; padding: 14px;
     border-radius: 11px; border: none; background: var(--brown);
@@ -216,18 +241,18 @@
     </div>
   </div>
   <div class="knife-wrap">
-    <!-- Pocket knife SVG — handle at bottom, blade opens upward on progress -->
-    <svg class="knife-svg" width="38" height="96" viewBox="0 0 38 96" id="knifeSvg" aria-label="Pocket knife progress indicator">
+    <!-- Pocket knife SVG — handle at bottom, blade sweeps left to right -->
+    <svg class="knife-svg" width="96" height="96" viewBox="0 0 96 96" id="knifeSvg" aria-label="Pocket knife progress indicator">
       <!-- bolster -->
-      <rect x="14" y="60" width="10" height="7" rx="1.5" fill="#8a8a8a"/>
+      <rect x="14" y="60" width="7" height="10" rx="1.5" fill="#8a8a8a"/>
       <!-- handle -->
-      <rect x="13" y="67" width="12" height="26" rx="3" fill="#5C3010"/>
+      <rect x="21" y="59" width="26" height="12" rx="3" fill="#5C3010"/>
       <!-- handle detail lines -->
-      <line x1="15" y1="72" x2="23" y2="72" stroke="#3a1c06" stroke-width="1"/>
-      <line x1="15" y1="77" x2="23" y2="77" stroke="#3a1c06" stroke-width="1"/>
-      <line x1="15" y1="82" x2="23" y2="82" stroke="#3a1c06" stroke-width="1"/>
+      <line x1="26" y1="61" x2="26" y2="69" stroke="#3a1c06" stroke-width="1"/>
+      <line x1="31" y1="61" x2="31" y2="69" stroke="#3a1c06" stroke-width="1"/>
+      <line x1="36" y1="61" x2="36" y2="69" stroke="#3a1c06" stroke-width="1"/>
       <!-- nail nick circle -->
-      <circle cx="19" cy="62" r="1.5" fill="#555"/>
+      <circle cx="16" cy="65" r="1.5" fill="#555"/>
       <!-- blade (drawn by JS) -->
       <path id="blade" d="" fill="#d4d4d4" stroke="#888" stroke-width="0.7"/>
       <!-- blade spine highlight -->
@@ -265,6 +290,7 @@
         </div>
         <div class="pts-badge">+10 pts</div>
       </div>
+      <button class="tts-btn" id="quizTTS" onclick="speakQuiz()">&#128266; Hear the question</button>
       <div class="quiz-q" id="quizQ"></div>
       <div class="quiz-choices" id="quizChoices"></div>
       <div class="quiz-fb" id="quizFb"></div>
@@ -281,6 +307,7 @@
         </div>
         <div class="pts-badge">+5 pts</div>
       </div>
+      <button class="tts-btn" id="rhymeTTS" onclick="speakRhyme()">&#128266; Hear the words</button>
       <div class="quiz-q" id="rhymeQ" style="text-align:center; font-size:26px;"></div>
       <div class="quiz-choices" id="rhymeChoices" style="grid-template-columns:1fr 1fr; max-width:260px; margin:0 auto;"></div>
       <div class="quiz-fb" id="rhymeFb"></div>
@@ -299,6 +326,7 @@
         </div>
         <div class="pts-badge">+5 pts</div>
       </div>
+      <button class="tts-btn" id="wordTTS" onclick="speakWord()">&#128266; Hear the word</button>
       <div class="word-big" id="wordDisplay">cat</div>
       <div class="phonics-row" id="phonicsRow"></div>
       <div class="word-nav">
@@ -321,12 +349,26 @@
         <div class="card-icon">&#9997;</div>
         <div>
           <div class="card-title">What's the answer?</div>
-          <div class="card-desc">Type your answer and tap Check it!</div>
+          <div class="card-desc">Tap numbers to enter your answer</div>
         </div>
         <div class="pts-badge" id="mathBadge">+10 pts</div>
       </div>
+      <button class="tts-btn" id="mathTTS" onclick="speakMath()">&#128266; Hear the problem</button>
       <div class="math-q" id="mathQ">3 + 2 = ?</div>
-      <input class="math-input" type="number" id="mathInput" min="0" max="20" placeholder="?"/>
+      <div class="math-display" id="mathDisplay">?</div>
+      <div class="numpad">
+        <button class="num-btn" onclick="addDigit(1)">1</button>
+        <button class="num-btn" onclick="addDigit(2)">2</button>
+        <button class="num-btn" onclick="addDigit(3)">3</button>
+        <button class="num-btn" onclick="addDigit(4)">4</button>
+        <button class="num-btn" onclick="addDigit(5)">5</button>
+        <button class="num-btn" onclick="addDigit(6)">6</button>
+        <button class="num-btn" onclick="addDigit(7)">7</button>
+        <button class="num-btn" onclick="addDigit(8)">8</button>
+        <button class="num-btn" onclick="addDigit(9)">9</button>
+        <button class="num-btn zero" onclick="addDigit(0)">0</button>
+        <button class="num-btn clear" onclick="clearAnswer()">&#10005;</button>
+      </div>
       <button class="math-submit" onclick="checkMath()">Check it! &#10003;</button>
       <div class="math-fb" id="mathFb"></div>
     </div>
@@ -343,6 +385,61 @@
 // ── STATE ─────────────────────────────────────────────────
 var pts = 0;
 var MAX_PTS = 120;
+var mathAnswer = '';
+
+// ── TEXT-TO-SPEECH HELPERS ────────────────────────────────
+var currentUtterance = null;
+
+function speak(text, btn) {
+  if ('speechSynthesis' in window) {
+    // Cancel any ongoing speech
+    window.speechSynthesis.cancel();
+    
+    // Remove speaking class from all TTS buttons
+    document.querySelectorAll('.tts-btn').forEach(function(b) {
+      b.classList.remove('speaking');
+    });
+    
+    if (currentUtterance && btn) {
+      currentUtterance = null;
+      return;
+    }
+    
+    currentUtterance = new SpeechSynthesisUtterance(text);
+    currentUtterance.rate = 0.85;
+    currentUtterance.pitch = 1.1;
+    
+    if (btn) {
+      btn.classList.add('speaking');
+      currentUtterance.onend = function() {
+        btn.classList.remove('speaking');
+        currentUtterance = null;
+      };
+    }
+    
+    window.speechSynthesis.speak(currentUtterance);
+  }
+}
+
+function speakQuiz() {
+  var q = document.getElementById('quizQ').textContent;
+  speak(q, document.getElementById('quizTTS'));
+}
+
+function speakRhyme() {
+  var q = document.getElementById('rhymeQ').textContent;
+  speak('Do these words rhyme? ' + q, document.getElementById('rhymeTTS'));
+}
+
+function speakWord() {
+  var w = document.getElementById('wordDisplay').textContent;
+  speak(w, document.getElementById('wordTTS'));
+}
+
+function speakMath() {
+  var q = document.getElementById('mathQ').textContent;
+  speak(q.replace('=', 'equals'), document.getElementById('mathTTS'));
+}
 
 // ── PROGRESS ──────────────────────────────────────────────
 function addPts(n) {
@@ -381,11 +478,11 @@ function updateProgress() {
 }
 
 // ── KNIFE BLADE DRAWING ────────────────────────────────────
-// Pivot at (19, 60). Blade opens from straight-down (closed) rotating counter-clockwise toward ~80deg open
+// Pivot at (19, 65). Blade sweeps from left to right horizontally
 function drawKnife(pct) {
   var blade = document.getElementById('blade');
   var spine = document.getElementById('bladeSpine');
-  var pivotX = 19, pivotY = 60;
+  var pivotX = 19, pivotY = 65;
   var maxLen = 52;
   var len = (pct / 100) * maxLen;
 
@@ -395,17 +492,17 @@ function drawKnife(pct) {
     return;
   }
 
-  // angle: 0 = closed (pointing down alongside handle), opens toward ~80 degrees away from handle
-  var maxAngle = 82 * Math.PI / 180;
+  // angle: 0 = closed (pointing left), sweeps counter-clockwise to point right at 180 degrees
+  var maxAngle = 180 * Math.PI / 180;
   var angle = (pct / 100) * maxAngle;
 
-  // blade tip direction (starts pointing up = -Y, rotates toward left = -X)
-  var dirX = -Math.sin(angle);
-  var dirY = -Math.cos(angle);
+  // blade tip direction (starts pointing left = -X, sweeps to right = +X)
+  var dirX = Math.cos(angle + Math.PI);
+  var dirY = Math.sin(angle + Math.PI);
 
   // perpendicular for blade width
-  var perpX =  dirY;
-  var perpY = -dirX;
+  var perpX = -dirY;
+  var perpY = dirX;
   var w = 2.5;
 
   var tipX = pivotX + dirX * len;
@@ -556,13 +653,14 @@ function buildWord() {
   document.getElementById('wordDisplay').textContent = segs.join('');
   var row = document.getElementById('phonicsRow');
   row.innerHTML = '';
-  segs.forEach(function(s) {
+  segs.forEach(function(s, idx) {
     var d = document.createElement('div');
     d.className = 'ph-seg';
     d.textContent = s;
     d.onclick = function() {
       document.querySelectorAll('.ph-seg').forEach(function(x) { x.classList.remove('hi'); });
       d.classList.add('hi');
+      speak(s);
     };
     row.appendChild(d);
   });
@@ -595,7 +693,7 @@ function prevWord() {
   buildWord();
 }
 
-// ── MATH DATA ─────────────────────────────────────────────
+// ── MATH DATA & NUMPAD ────────────────────────────────────
 var mathProblems = [
   [2,1,'+'],[3,2,'+'],[4,1,'+'],[1,1,'+'],[5,2,'+'],
   [3,1,'+'],[2,2,'+'],[4,2,'+'],[3,3,'+'],[5,1,'+'],
@@ -607,15 +705,28 @@ var mi = 0;
 function buildMath() {
   var p = mathProblems[mi % mathProblems.length];
   document.getElementById('mathQ').textContent = p[0] + ' ' + p[2] + ' ' + p[1] + ' = ?';
-  document.getElementById('mathInput').value = '';
+  mathAnswer = '';
+  document.getElementById('mathDisplay').textContent = '?';
   document.getElementById('mathFb').textContent = '';
   document.getElementById('mathFb').className = 'math-fb';
+}
+
+function addDigit(d) {
+  if (mathAnswer.length < 2) {
+    mathAnswer += d;
+    document.getElementById('mathDisplay').textContent = mathAnswer;
+  }
+}
+
+function clearAnswer() {
+  mathAnswer = '';
+  document.getElementById('mathDisplay').textContent = '?';
 }
 
 function checkMath() {
   var p = mathProblems[mi % mathProblems.length];
   var correct = p[2] === '+' ? p[0] + p[1] : p[0] - p[1];
-  var val = parseInt(document.getElementById('mathInput').value, 10);
+  var val = parseInt(mathAnswer, 10);
   var fb = document.getElementById('mathFb');
   if (val === correct) {
     fb.textContent = 'That is right! ' + p[0] + ' ' + p[2] + ' ' + p[1] + ' = ' + correct + '. Awesome!';
@@ -629,10 +740,6 @@ function checkMath() {
   }
 }
 
-document.getElementById('mathInput').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') checkMath();
-});
-
 // ── TAB SWITCHING ──────────────────────────────────────────
 function switchTab(id, btn) {
   document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('on'); });
@@ -645,6 +752,7 @@ function switchTab(id, btn) {
 buildQuiz();
 buildRhyme();
 buildWord();
+buildMath();
 updateProgress();
 </script>
 </body>
